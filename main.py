@@ -1,15 +1,15 @@
 import json,os
-import urllib.request as u
+from urllib.request import*
 U=os.environ["MAKEFUN_ENV_URL"]
 F="abcdefgh"
 N=[]
 for i in range(32):
  r=i//4;f=(i%4)*2+r%2;d=[]
  for dr,df in((1,-1),(1,1),(-1,-1),(-1,1)):
-  a=l=-1;r2=r+dr;f2=f+df;r3=r+2*dr;f3=f+2*df
-  if 0<=r2<8 and 0<=f2<8:a=r2*4+(f2-r2%2)//2
-  if 0<=r3<8 and 0<=f3<8:l=r3*4+(f3-r3%2)//2
-  d.append((a,l))
+  t=[]
+  for k in(1,2):
+   r2=r+k*dr;f2=f+k*df;t.append(r2*4+(f2-r2%2)//2 if 0<=r2<8 and 0<=f2<8 else-1)
+  d.append(tuple(t))
  N.append(d)
 Z=[i*2654435761&2147483647 for i in range(160)]
 TT={};H=0;ND=0;LIM=15000;M=100000
@@ -49,7 +49,7 @@ def un(b,mo,p,cr):
  pa,cp=mo;q=b[pa[-1]];H^=Z[pa[-1]*5+q+2];b[pa[-1]]=0
  for a,v in cp:H^=Z[a*5+v+2];b[a]=v
  H^=Z[pa[0]*5+p+2];b[pa[0]]=p
-T=(-1,8,4,8,0,0,0,-1,1,5,5,2,4,7,7,3,6,10,10,7,11,14,14,10,15,16,16,16,0,0,0,-1)
+T=[ord(c)-98 for c in"ajfjbbbacggdfiiehllimpplqrrrbbba"]
 def ev(b,sd):
  s=0;mt=0;pc=0
  for i,p in enumerate(b):
@@ -96,23 +96,25 @@ def sr(b,sd,d,al,be,pl):
   tm=e[3]
  ao=al;bv=None;bm=ms[0]
  ms.sort(key=lambda m:ok(m,tm,sd))
- for m in ms:
-  p,cr=do(b,m);v=-sr(b,-sd,d-1,-be,-al,pl+1);un(b,m,p,cr)
+ for n,m in enumerate(ms):
+  p,cr=do(b,m);r=d-1-(n>2<d and not m[1]);v=-sr(b,-sd,r,-be,-al,pl+1)
+  if r<d-1 and al<v<be:v=-sr(b,-sd,d-1,-be,-al,pl+1)
+  un(b,m,p,cr)
   if bv is None or v>bv:bv=v;bm=m
   if v>=be:
    TT[k]=(d,v,1,m);return be
   if v>al:al=v
- TT[k]=(d,bv,(bv<=ao)*2 or(bv>=be),bm)
+ TT[k]=(d,bv,(bv<=ao)*2+(bv>=be),bm)
  return bv
 def choose(b,sd):
  global ND
  ms,cp=gen(b,sd)
  if len(ms)==1:return ms[0]
- bm=ms[0];bs=-M
+ bm=ms[0]
  ms.sort(key=lambda m:-cv(m))
  ND=0
  for d in range(1,17):
-  al=-M;cb=bm
+  al=-M;bs=-M;cb=bm
   try:
    ms.sort(key=lambda m:m is not bm)
    for m in ms:
@@ -131,12 +133,12 @@ def parse(pos):
   if b[i]:H^=Z[i*5+b[i]+2]
  return b,1 if f[1]=="b" else -1
 def post(p,y):
- q=u.Request(U+p,data=json.dumps(y).encode(),headers={"content-type":"application/json"})
+ q=Request(U+p,data=json.dumps(y).encode())
  try:
-  with u.urlopen(q) as s:return json.load(s)
+  with urlopen(q) as s:return json.load(s)
  except Exception as e:return {"error":str(e)}
 def main():
- while True:
+ while 1:
   g=post("/game",{})
   if g.get("status")=="done":break
   while g.get("status")=="your_move":
